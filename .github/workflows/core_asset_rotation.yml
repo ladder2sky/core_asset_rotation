@@ -1,9 +1,12 @@
 name: Core Asset Rotation
 
 on:
-  schedule:
-    # 工作日 10:15 (UTC+8) = 02:15 UTC
-    - cron: '15 2 * * 1-5'
+  # 已改为由 Cloudflare Worker 的 Cron Trigger 调用 workflow_dispatch 触发，
+  # 以规避 GitHub 公开仓库「60 天无活动自动停用 scheduled workflow」的限制。
+  # 如需改回 GitHub 自带定时，取消下面两行注释，并删除 Cloudflare Worker 即可。
+  # schedule:
+  #   # 工作日 10:15 (UTC+8) = 02:15 UTC
+  #   - cron: '15 2 * * 1-5'
   workflow_dispatch: {}
 
 # 替代原服务器的 flock 文件锁，防止上一次未跑完时并发触发
