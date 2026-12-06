@@ -1,0 +1,5 @@
+numpy==2.5.0
+pandas==3.0.3
+tushare==1.4.29
+akshare==1.18.64
+requests==2.32.5
