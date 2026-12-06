@@ -27,24 +27,34 @@ wrangler login
 wrangler deploy
 ```
 
-## 4. 写入 Token 密钥
+## 4. 写入密钥
 
 ```powershell
+# GitHub Token（第 1 步生成）
 wrangler secret put GH_PAT
+
+# 手动触发入口的校验口令（自己定一个字符串，随意）
+wrangler secret put FETCH_API_KEY
 ```
 
-粘贴第 1 步生成的 PAT，回车即可。
+各自粘贴对应值，回车即可。
 
 ## 5. 验证
 
-- **手动触发一次**：浏览器打开 Worker 的访问地址（`wrangler deploy` 输出里会给出），
-  正常应返回 `{"status":204,"ok":true,...}`。
+- **手动触发一次**：浏览器打开 Worker 地址并带上口令（`wrangler deploy` 输出里有地址）：
+
+  ```
+  https://<worker>.workers.dev/?key=<FETCH_API_KEY>
+  ```
+
+  正常返回 `{"status":204,"ok":true,...}`；不带 `key` 或 `key` 不对会返回 `401 unauthorized`。
   同时去 GitHub 仓库的 Actions 页面，应能看到一次由 `workflow_dispatch` 触发的运行。
 - **Cron 生效**：`wrangler deploy` 后 Cron Trigger 会自动生效，到点即触发。
   修改定时时间只需改 `wrangler.toml` 里的 `crons` 再重新 `wrangler deploy`。
 
 ## 说明
 
+- 校验只作用于 HTTP 手动触发入口；Cron 由 Cloudflare 内部调度，无需口令。
 - Cron 表达式用 **UTC**：北京 10:15 = `15 2 * * 1-5`。
 - 该方案只依赖 GitHub 的 `workflow_dispatch`，**不依赖 `schedule`**，
   所以仓库的 `.github/workflows/core_asset_rotation.yml` 里的 `schedule` 已注释掉，避免双跑。
